@@ -1,0 +1,51 @@
+/* BAGO: Global CSS para sa Marquez DJ Pro (walang backdrop-filter, aspect-ratio, o :has(); gumagamit ng 100vh + 100dvh fallback) */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html,
+body,
+#root {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+.tap-target {
+  min-width: 44px;
+  min-height: 44px;
+}
+
+.platter-spin {
+  will-change: transform;
+}
+
+.header-glow-text {
+  color: #00E5FF;
+  text-shadow: 0 0 6px rgba(0, 229, 255, 0.35);
+}
+
+/* Custom sleek scrollbars for library & panels */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #0d1018;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #2b354f;
+  border-radius: 3px;
+}

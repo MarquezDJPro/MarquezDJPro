@@ -1,0 +1,6 @@
+{
+  "name": "Marquez DJ Pro",
+  "description": "Landscape-first DJ companion for controlling VirtualDJ over Wi-Fi, mixing real-time MP4 video and Stems 2.0, and performing with USB OTG and Bluetooth MIDI controllers.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

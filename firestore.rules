@@ -1,0 +1,163 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: deny everything unless explicitly permitted below
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidUserProfile(data) {
+      return data.userId is string &&
+             data.userId == request.auth.uid &&
+             data.displayName is string &&
+             data.displayName.size() >= 1 &&
+             data.displayName.size() <= 80 &&
+             (!('email' in data) || (data.email is string && data.email.size() <= 160));
+    }
+
+    function isValidDjProject(data) {
+      return data.userId is string &&
+             data.userId == request.auth.uid &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 80 &&
+             data.deckATitle is string && data.deckATitle.size() <= 160 &&
+             data.deckAArtist is string && data.deckAArtist.size() <= 120 &&
+             data.deckABpm is number && data.deckABpm >= 0 && data.deckABpm <= 300 &&
+             data.deckAKey is string && data.deckAKey.size() <= 24 &&
+             data.deckAVolume is number && data.deckAVolume >= 0 && data.deckAVolume <= 1.5 &&
+             data.deckAPitch is number && data.deckAPitch >= -50 && data.deckAPitch <= 50 &&
+             data.deckAElapsed is number && data.deckAElapsed >= 0 && data.deckAElapsed <= 36000 &&
+             data.deckBTitle is string && data.deckBTitle.size() <= 160 &&
+             data.deckBArtist is string && data.deckBArtist.size() <= 120 &&
+             data.deckBBpm is number && data.deckBBpm >= 0 && data.deckBBpm <= 300 &&
+             data.deckBKey is string && data.deckBKey.size() <= 24 &&
+             data.deckBVolume is number && data.deckBVolume >= 0 && data.deckBVolume <= 1.5 &&
+             data.deckBPitch is number && data.deckBPitch >= -50 && data.deckBPitch <= 50 &&
+             data.deckBElapsed is number && data.deckBElapsed >= 0 && data.deckBElapsed <= 36000 &&
+             data.crossfader is number && data.crossfader >= 0 && data.crossfader <= 1 &&
+             data.masterVolume is number && data.masterVolume >= 0 && data.masterVolume <= 1.5 &&
+             data.selectedFx is string && data.selectedFx.size() >= 1 && data.selectedFx.size() <= 32 &&
+             data.setTimerSeconds is int && data.setTimerSeconds >= 0 && data.setTimerSeconds <= 864000 &&
+             (!('notes' in data) || (data.notes is string && data.notes.size() <= 500));
+    }
+
+    function isValidSavedCrate(data) {
+      return data.userId is string &&
+             data.userId == request.auth.uid &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 80 &&
+             data.trackTitles is list &&
+             data.trackTitles.size() <= 100 &&
+             (data.trackTitles.size() == 0 || data.trackTitles[0] is string) &&
+             data.trackCount is int &&
+             data.trackCount >= 0 &&
+             data.trackCount <= 5000;
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       incoming().keys().hasAll(['userId', 'displayName', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'displayName', 'email', 'createdAt', 'updatedAt']) &&
+                       incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       isValidUserProfile(incoming());
+
+      allow update: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'email', 'updatedAt']) &&
+                       isValidUserProfile(incoming());
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      match /projects/{projectId} {
+        allow get: if isOwner(userId) && isValidId(projectId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(projectId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'name',
+                           'deckATitle', 'deckAArtist', 'deckABpm', 'deckAKey', 'deckAVolume', 'deckAPitch', 'deckAElapsed',
+                           'deckBTitle', 'deckBArtist', 'deckBBpm', 'deckBKey', 'deckBVolume', 'deckBPitch', 'deckBElapsed',
+                           'crossfader', 'masterVolume', 'selectedFx', 'setTimerSeconds',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'name',
+                           'deckATitle', 'deckAArtist', 'deckABpm', 'deckAKey', 'deckAVolume', 'deckAPitch', 'deckAElapsed',
+                           'deckBTitle', 'deckBArtist', 'deckBBpm', 'deckBKey', 'deckBVolume', 'deckBPitch', 'deckBElapsed',
+                           'crossfader', 'masterVolume', 'selectedFx', 'setTimerSeconds', 'notes',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                         incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                         isValidDjProject(incoming());
+
+        allow update: if isOwner(userId) &&
+                         isValidId(projectId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'name',
+                           'deckATitle', 'deckAArtist', 'deckABpm', 'deckAKey', 'deckAVolume', 'deckAPitch', 'deckAElapsed',
+                           'deckBTitle', 'deckBArtist', 'deckBBpm', 'deckBKey', 'deckBVolume', 'deckBPitch', 'deckBElapsed',
+                           'crossfader', 'masterVolume', 'selectedFx', 'setTimerSeconds', 'notes',
+                           'updatedAt'
+                         ]) &&
+                         isValidDjProject(incoming());
+
+        allow delete: if isOwner(userId) && isValidId(projectId);
+      }
+
+      match /crates/{crateId} {
+        allow get: if isOwner(userId) && isValidId(crateId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(crateId) &&
+                         incoming().keys().hasAll(['userId', 'name', 'trackTitles', 'trackCount', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'name', 'trackTitles', 'trackCount', 'createdAt', 'updatedAt']) &&
+                         incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                         incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                         isValidSavedCrate(incoming());
+
+        allow update: if isOwner(userId) &&
+                         isValidId(crateId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['name', 'trackTitles', 'trackCount', 'updatedAt']) &&
+                         isValidSavedCrate(incoming());
+
+        allow delete: if isOwner(userId) && isValidId(crateId);
+      }
+    }
+  }
+}

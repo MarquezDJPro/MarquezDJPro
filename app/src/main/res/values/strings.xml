@@ -1,0 +1,12 @@
+<resources>
+    <string name="app_name">Marquez DJ Pro</string>
+    <string name="connection_disconnected">Disconnected</string>
+    <string name="connection_discovering">Scanning LAN…</string>
+    <string name="connection_connecting">Connecting…</string>
+    <string name="connection_connected">Connected</string>
+    <string name="connection_reconnecting">Reconnecting…</string>
+    <string name="connection_lost">Connection Lost</string>
+    <string name="bt_midi_unavailable_pre_m">Bluetooth MIDI requires Android 6.0 (API 23) or higher. USB OTG MIDI controller mode is active.</string>
+    <string name="no_track_loaded">No Track Loaded</string>
+    <string name="connect_prompt_title">Connect to VirtualDJ</string>
+</resources>

@@ -1,0 +1,80 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated Google DJ profile document storing owner metadata.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID matching document ID." },
+        "displayName": { "type": "string", "description": "DJ display name from Google Sign-In." },
+        "email": { "type": "string", "description": "Google account email (owner-only PII)." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "displayName", "createdAt", "updatedAt"]
+    },
+    "DjProject": {
+      "title": "DjProject",
+      "description": "Saved DJ booth project / mix snapshot created by the user in Marquez DJ Pro.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner UID." },
+        "name": { "type": "string", "description": "Project or mix set name." },
+        "deckATitle": { "type": "string", "description": "Deck A loaded track title." },
+        "deckAArtist": { "type": "string", "description": "Deck A artist." },
+        "deckABpm": { "type": "number", "description": "Deck A BPM." },
+        "deckAKey": { "type": "string", "description": "Deck A musical key." },
+        "deckAVolume": { "type": "number", "description": "Deck A channel fader 0..1." },
+        "deckAPitch": { "type": "number", "description": "Deck A pitch percentage." },
+        "deckAElapsed": { "type": "number", "description": "Deck A cue/playhead position in seconds." },
+        "deckBTitle": { "type": "string", "description": "Deck B loaded track title." },
+        "deckBArtist": { "type": "string", "description": "Deck B artist." },
+        "deckBBpm": { "type": "number", "description": "Deck B BPM." },
+        "deckBKey": { "type": "string", "description": "Deck B musical key." },
+        "deckBVolume": { "type": "number", "description": "Deck B channel fader 0..1." },
+        "deckBPitch": { "type": "number", "description": "Deck B pitch percentage." },
+        "deckBElapsed": { "type": "number", "description": "Deck B cue/playhead position in seconds." },
+        "crossfader": { "type": "number", "description": "Crossfader position 0..1." },
+        "masterVolume": { "type": "number", "description": "Master output gain 0..1." },
+        "selectedFx": { "type": "string", "description": "Selected mixer effect name." },
+        "setTimerSeconds": { "type": "integer", "description": "Elapsed DJ set timer seconds." },
+        "notes": { "type": "string", "description": "Optional DJ performance notes." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()." }
+      },
+      "required": [
+        "userId", "name", "deckATitle", "deckAArtist", "deckABpm", "deckAKey", "deckAVolume", "deckAPitch", "deckAElapsed",
+        "deckBTitle", "deckBArtist", "deckBBpm", "deckBKey", "deckBVolume", "deckBPitch", "deckBElapsed",
+        "crossfader", "masterVolume", "selectedFx", "setTimerSeconds", "createdAt", "updatedAt"
+      ]
+    },
+    "SavedCrate": {
+      "title": "SavedCrate",
+      "description": "User-authored DJ crate / playlist synced to their Google account.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner UID." },
+        "name": { "type": "string", "description": "Crate name." },
+        "trackTitles": { "type": "array", "description": "Bounded list of track labels in the crate." },
+        "trackCount": { "type": "integer", "description": "Number of tracks in this crate." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "name", "trackTitles", "trackCount", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private Google-authenticated user profile."
+    },
+    "/users/{userId}/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/DjProject" },
+      "description": "Per-user saved DJ booth mixes and cue/fader/deck states."
+    },
+    "/users/{userId}/crates/{crateId}": {
+      "schema": { "$ref": "#/entities/SavedCrate" },
+      "description": "Per-user synced DJ crates/playlists."
+    }
+  }
+}

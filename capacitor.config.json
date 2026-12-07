@@ -1,0 +1,12 @@
+{
+  "_fileStatus": "BAGO: Capacitor config para sa com.marquez.djpro",
+  "appId": "com.marquez.djpro",
+  "appName": "Marquez DJ Pro",
+  "webDir": "dist",
+  "bundledWebRuntime": false,
+  "android": {
+    "allowMixedContent": false,
+    "backgroundColor": "#090b10",
+    "webContentsDebuggingEnabled": false
+  }
+}

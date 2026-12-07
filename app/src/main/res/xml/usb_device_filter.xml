@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- USB Audio / MIDI class devices (Class 1 = Audio, Subclass 3 = MIDI Streaming) -->
+    <usb-device class="1" subclass="3" />
+    <!-- Common DJ Controller Vendor IDs (Pioneer DJ, Denon DJ, Numark, Native Instruments, Hercules, Reloop, Roland, Allen & Heath) -->
+    <usb-device vendor-id="11160" /> <!-- Pioneer DJ / AlphaTheta (0x2B98) -->
+    <usb-device vendor-id="2117" />  <!-- Pioneer Corp (0x0845) -->
+    <usb-device vendor-id="5506" />  <!-- Denon DJ / inMusic (0x1582) -->
+    <usb-device vendor-id="6353" />  <!-- Numark / Akai / Alesis (0x18D1) -->
+    <usb-device vendor-id="6092" />  <!-- Native Instruments (0x17CC) -->
+    <usb-device vendor-id="1768" />  <!-- Guillemot / Hercules (0x06E8) -->
+    <usb-device vendor-id="1410" />  <!-- Roland (0x0582) -->
+</resources>
